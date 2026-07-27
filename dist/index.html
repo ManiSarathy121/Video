@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniVideo Studio Pro | All-in-One Local Video Processor</title>
+  <meta name="description" content="100% Client-Side Local Video Studio. Cut, Edit, Compress, Extract/Replace Audio, and Remove Watermarks in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-Bfgb1Iou.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C5oTNcbw.css">
+</head>
+<body class="dark-theme">
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="logo-container">
+      <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="3" ry="3"></rect>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="brand-name">OmniVideo <span class="badge-pro">PRO</span></span>
+        <span class="brand-tagline">100% Local Browser Engine</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div id="engine-status" class="engine-status loading">
+        <span class="status-dot"></span>
+        <span class="status-text">Initializing WASM Engine...</span>
+      </div>
+      <button id="btn-load-sample" class="btn btn-secondary btn-sm" title="Load sample video to test right away">
+        ⚡ Load Demo Video
+      </button>
+      <label for="video-upload-input" class="btn btn-primary btn-sm upload-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        Open Video
+      </label>
+      <input type="file" id="video-upload-input" accept="video/*" class="hidden-input" />
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-workspace">
+
+    <!-- Left Toolbar & Controls Drawer -->
+    <aside class="sidebar-panel">
+      <!-- Navigation Tabs -->
+      <nav class="tool-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-trim">
+          <span class="tab-icon">✂️</span>
+          <span class="tab-label">Cut & Trim</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-edit">
+          <span class="tab-icon">🎨</span>
+          <span class="tab-label">Edit & Effects</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-compress">
+          <span class="tab-icon">🗜️</span>
+          <span class="tab-label">Compress</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-audio">
+          <span class="tab-icon">🎵</span>
+          <span class="tab-label">Audio Tools</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-watermark">
+          <span class="tab-icon">🧼</span>
+          <span class="tab-label">Watermark</span>
+        </button>
+      </nav>
+
+      <!-- Tab Contents -->
+      <div class="tab-content-container">
+        
+        <!-- Tab 1: Cut & Trim -->
+        <section id="tab-trim" class="tab-pane active">
+          <h3 class="pane-title">Video Trimming</h3>
+          <p class="pane-desc">Drag handles or enter exact start/end timestamps to cut clips.</p>
+
+          <div class="control-group">
+            <label>Start Time (s)</label>
+            <div class="input-with-stepper">
+              <input type="number" id="trim-start-input" min="0" step="0.1" value="0.0" />
+              <div class="stepper-buttons">
+                <button id="btn-set-start-head" class="btn-micro" title="Set to current playhead">Current</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>End Time (s)</label>
+            <div class="input-with-stepper">
+              <input type="number" id="trim-end-input" min="0" step="0.1" value="0.0" />
+              <div class="stepper-buttons">
+                <button id="btn-set-end-head" class="btn-micro" title="Set to current playhead">Current</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-row">
+              <span>Original Duration:</span>
+              <strong id="orig-duration-text">00:00.00</strong>
+            </div>
+            <div class="info-row">
+              <span>Trimmed Duration:</span>
+              <strong id="trimmed-duration-text" class="highlight-text">00:00.00</strong>
+            </div>
+          </div>
+
+          <button id="btn-reset-trim" class="btn btn-outline btn-full">Reset Trim Markers</button>
+        </section>
+
+        <!-- Tab 2: Edit & Effects -->
+        <section id="tab-edit" class="tab-pane">
+          <h3 class="pane-title">Filters & Visual Adjustments</h3>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Brightness</label>
+              <span id="val-brightness">100%</span>
+            </div>
+            <input type="range" id="filter-brightness" min="0" max="200" value="100" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Contrast</label>
+              <span id="val-contrast">100%</span>
+            </div>
+            <input type="range" id="filter-contrast" min="0" max="200" value="100" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Saturation</label>
+              <span id="val-saturation">100%</span>
+            </div>
+            <input type="range" id="filter-saturation" min="0" max="200" value="100" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Sepia</label>
+              <span id="val-sepia">0%</span>
+            </div>
+            <input type="range" id="filter-sepia" min="0" max="100" value="0" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Grayscale</label>
+              <span id="val-grayscale">0%</span>
+            </div>
+            <input type="range" id="filter-grayscale" min="0" max="100" value="0" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Blur</label>
+              <span id="val-blur">0px</span>
+            </div>
+            <input type="range" id="filter-blur" min="0" max="20" value="0" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Playback Speed</label>
+              <span id="val-speed">1.0x</span>
+            </div>
+            <input type="range" id="filter-speed" min="0.25" max="3.0" step="0.25" value="1.0" />
+          </div>
+
+          <div class="control-group">
+            <label>Video Rotation</label>
+            <div class="btn-group">
+              <button class="btn btn-chip active" data-rotate="0">0°</button>
+              <button class="btn btn-chip" data-rotate="90">90°</button>
+              <button class="btn btn-chip" data-rotate="180">180°</button>
+              <button class="btn btn-chip" data-rotate="270">270°</button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <h4 class="sub-pane-title">Text Overlay</h4>
+          <div class="control-group">
+            <label>Text Content</label>
+            <input type="text" id="text-overlay-content" placeholder="e.g. My Title Watermark" />
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Font Size</label>
+              <input type="number" id="text-overlay-size" value="32" min="12" max="120" />
+            </div>
+            <div class="control-group">
+              <label>Color</label>
+              <input type="color" id="text-overlay-color" value="#ffffff" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Position</label>
+            <select id="text-overlay-pos">
+              <option value="bottom-right">Bottom Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="top-center">Top Center</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
+
+          <button id="btn-reset-filters" class="btn btn-outline btn-full">Reset All Adjustments</button>
+        </section>
+
+        <!-- Tab 3: Compress -->
+        <section id="tab-compress" class="tab-pane">
+          <h3 class="pane-title">Video Compression</h3>
+          <p class="pane-desc">Reduce video file size for sharing or web streaming.</p>
+
+          <div class="control-group">
+            <label>Target Quality Preset</label>
+            <div class="preset-cards">
+              <label class="preset-card active">
+                <input type="radio" name="compress-preset" value="high" checked />
+                <div class="preset-info">
+                  <strong>High Quality</strong>
+                  <span>CRF 20 • Crisp details</span>
+                </div>
+              </label>
+              <label class="preset-card">
+                <input type="radio" name="compress-preset" value="balanced" />
+                <div class="preset-info">
+                  <strong>Balanced</strong>
+                  <span>CRF 26 • Recommended (~50% size)</span>
+                </div>
+              </label>
+              <label class="preset-card">
+                <input type="radio" name="compress-preset" value="max" />
+                <div class="preset-info">
+                  <strong>Max Speed & Compression</strong>
+                  <span>CRF 32 • Compact storage</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Resolution Scale</label>
+            <select id="compress-scale">
+              <option value="original" selected>Original Resolution</option>
+              <option value="1080">1080p (Full HD)</option>
+              <option value="720">720p (HD)</option>
+              <option value="480">480p (SD)</option>
+              <option value="360">360p (Mobile)</option>
+            </select>
+          </div>
+
+          <div class="info-card">
+            <div class="info-row">
+              <span>Source Resolution:</span>
+              <strong id="compress-orig-res">1920 x 1080</strong>
+            </div>
+            <div class="info-row">
+              <span>Est. Compression:</span>
+              <strong id="compress-est-saving" class="highlight-text">~40% to 70% reduction</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Audio Tools -->
+        <section id="tab-audio" class="tab-pane">
+          <h3 class="pane-title">Audio Replacement & Extraction</h3>
+
+          <!-- Mode selector -->
+          <div class="sub-tab-group">
+            <button id="btn-mode-replace" class="btn-subtab active">Replace Audio</button>
+            <button id="btn-mode-extract" class="btn-subtab">Extract Audio Only</button>
+          </div>
+
+          <!-- Replace Section -->
+          <div id="subpane-audio-replace" class="subpane active">
+            <div class="control-group">
+              <label>Select New Audio File (MP3 / WAV / AAC)</label>
+              <input type="file" id="replacement-audio-input" accept="audio/*" class="file-input-styled" />
+              <div id="replacement-audio-name" class="file-chosen-name">No file selected</div>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label>Original Video Audio Volume</label>
+                <span id="val-orig-vol">0%</span>
+              </div>
+              <input type="range" id="vol-orig-audio" min="0" max="100" value="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label>New Background Audio Volume</label>
+                <span id="val-new-vol">100%</span>
+              </div>
+              <input type="range" id="vol-new-audio" min="0" max="100" value="100" />
+            </div>
+          </div>
+
+          <!-- Extract Section -->
+          <div id="subpane-audio-extract" class="subpane">
+            <div class="control-group">
+              <label>Target Audio Format</label>
+              <select id="extract-audio-format">
+                <option value="mp3" selected>MP3 (MPEG Audio Layer III)</option>
+                <option value="wav">WAV (Uncompressed Audio)</option>
+                <option value="aac">AAC (Advanced Audio Coding)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Audio Bitrate</label>
+              <select id="extract-audio-bitrate">
+                <option value="320k" selected>320 kbps (Studio High Quality)</option>
+                <option value="192k">192 kbps (Standard)</option>
+                <option value="128k">128 kbps (Compact)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Watermark Removal -->
+        <section id="tab-watermark" class="tab-pane">
+          <h3 class="pane-title">Watermark Removal & Masking</h3>
+          <p class="pane-desc">Enable the watermark blur region and position the box over logos or text on the canvas to obscure them.</p>
+
+          <div class="toggle-control-group">
+            <label class="switch">
+              <input type="checkbox" id="watermark-mask-enable" />
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label">Enable Watermark Removal Mask</span>
+          </div>
+
+          <div id="watermark-controls" class="subpanel-disabled">
+            <div class="control-group">
+              <label>Mask Blur Intensity</label>
+              <input type="range" id="watermark-blur-intensity" min="5" max="50" value="25" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-group">
+                <label>Mask X Position (%)</label>
+                <input type="number" id="wm-pos-x" value="70" min="0" max="100" />
+              </div>
+              <div class="control-group">
+                <label>Mask Y Position (%)</label>
+                <input type="number" id="wm-pos-y" value="10" min="0" max="100" />
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-group">
+                <label>Width (%)</label>
+                <input type="number" id="wm-pos-w" value="25" min="5" max="100" />
+              </div>
+              <div class="control-group">
+                <label>Height (%)</label>
+                <input type="number" id="wm-pos-h" value="15" min="5" max="100" />
+              </div>
+            </div>
+
+            <p class="tip-box">
+              💡 <strong>Interactive Dragging:</strong> You can click and drag the yellow box directly on the video player window to resize and position your watermark mask!
+            </p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Export Panel Action Footer -->
+      <div class="sidebar-action-footer">
+        <div class="export-format-selector">
+          <label>Output Container:</label>
+          <select id="export-format">
+            <option value="mp4" selected>MP4 (H.264 / AAC)</option>
+            <option value="webm">WebM (VP9 / Opus)</option>
+            <option value="gif">GIF Animation</option>
+            <option value="audio-only">Audio File Only</option>
+          </select>
+        </div>
+
+        <button id="btn-start-export" class="btn btn-accent btn-full btn-lg glow-button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Render & Export Video
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Media Player & Preview Canvas Workspace -->
+    <section class="stage-panel">
+      <!-- Upload Empty State Dropzone -->
+      <div id="dropzone-overlay" class="dropzone-container">
+        <div class="dropzone-card">
+          <div class="upload-pulse-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h2>Drag & Drop Video File Here</h2>
+          <p>Supports MP4, MOV, WebM, AVI, MKV up to 4K resolution</p>
+          <div class="dropzone-actions">
+            <label for="video-upload-input" class="btn btn-primary">Browse Files</label>
+            <button id="btn-load-sample-hero" class="btn btn-secondary">Use Demo Video</button>
+          </div>
+          <span class="privacy-badge">🔒 100% Private - Processed entirely inside your device browser</span>
+        </div>
+      </div>
+
+      <!-- Main Video Canvas Stage -->
+      <div id="stage-viewport" class="stage-viewport hidden">
+        <!-- Hidden source video element -->
+        <video id="source-video" crossorigin="anonymous" playsinline style="display:none;"></video>
+        
+        <!-- Interactive Preview Canvas -->
+        <div class="canvas-wrapper" id="canvas-wrapper">
+          <canvas id="preview-canvas"></canvas>
+          
+          <!-- Watermark Bounding Box Mask (Overlay UI) -->
+          <div id="wm-mask-box" class="wm-mask-box hidden">
+            <span class="wm-mask-label">Watermark Mask</span>
+            <div class="wm-handle handle-nw"></div>
+            <div class="wm-handle handle-ne"></div>
+            <div class="wm-handle handle-sw"></div>
+            <div class="wm-handle handle-se"></div>
+          </div>
+        </div>
+
+        <!-- Player Controls Bar & Scrubber -->
+        <div class="player-bar">
+          <!-- Timeline Range Slider with Trim Markers overlay -->
+          <div class="timeline-container">
+            <div id="trim-range-visual" class="trim-range-visual"></div>
+            <input type="range" id="timeline-scrubber" min="0" max="100" step="0.01" value="0" />
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button id="btn-play-pause" class="btn-icon" title="Play/Pause (Spacebar)">
+                <svg id="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <svg id="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="hidden">
+                  <rect x="6" y="4" width="4" height="16"></rect>
+                  <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+              </button>
+
+              <button id="btn-mute" class="btn-icon" title="Mute/Unmute">
+                <svg id="icon-volume-high" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <svg id="icon-volume-mute" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden">
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                </svg>
+              </button>
+
+              <div class="time-display">
+                <span id="time-current">00:00</span> / <span id="time-total">00:00</span>
+              </div>
+            </div>
+
+            <div class="controls-right">
+              <span id="video-meta-badge" class="meta-badge">1080p • 30fps</span>
+              <button id="btn-fullscreen" class="btn-icon" title="Toggle Fullscreen">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Export Progress Overlay Modal -->
+  <div id="export-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Processing Video...</h3>
+      </div>
+      <div class="modal-body">
+        <div class="progress-circle-container">
+          <div class="spinner"></div>
+          <span id="export-percentage">0%</span>
+        </div>
+        <div class="progress-bar-wrapper">
+          <div id="export-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <p id="export-status-text" class="status-detail">Preparing local FFmpeg.wasm pipeline...</p>
+        
+        <div id="export-complete-actions" class="export-complete-actions hidden">
+          <a id="btn-download-result" class="btn btn-accent btn-lg glow-button" download="processed_video.mp4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Processed File
+          </a>
+          <button id="btn-close-modal" class="btn btn-outline">Close Window</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer with requested attribution -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <div class="footer-left">
+        <span>OmniVideo Studio Pro &bull; Browser Client-Side Processing</span>
+      </div>
+      <div class="footer-center">
+        <span class="developer-attribution">
+          Developed by <strong>Manigandan Parthasarathi</strong>
+        </span>
+      </div>
+      <div class="footer-right">
+        <span class="badge-privacy">🔒 Zero Cloud Storage &bull; Pure WebAssembly</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
